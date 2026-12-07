@@ -330,8 +330,8 @@ $('pesan').onclick=()=>{
       const j=await api('pesan',{bus,no,nama,pondok});
       mine={bus:j.bus,no:j.no,status:j.status,kode:j.kode,nama:j.nama};
       m.className='msg ok';m.textContent='Berhasil! Lanjut kabari pengurus lewat tombol WhatsApp di tiket Anda.';
-    }catch(e){delete taken[key];mine=null;m.className='msg err';m.textContent=e.message;}
-    sibuk--;render();if(mine)arahWA();await muat();
+    }catch(e){delete taken[key];mine=null;m.className='msg err';m.textContent='Gagal menyimpan pesanan: '+(e&&e.message||e)+'. Kursi dikembalikan, silakan coba lagi.';m.style.cssText='font-size:15px;font-weight:700;padding:10px;border:2px solid var(--red);border-radius:8px;background:#fdecea';setTimeout(()=>{m.style.cssText='';},12000);}
+    sibuk--;render();if(mine)arahWA();else m.scrollIntoView({behavior:'smooth',block:'center'});await muat();
   };
 };
 
