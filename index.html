@@ -224,8 +224,16 @@ const STATUS={belum:'Menunggu pembayaran',lapor:'Menunggu verifikasi panitia',lu
 
 async function api(aksi,data){
   if(API.startsWith('GANTI'))throw new Error('Alamat server belum dipasang (lihat PANDUAN).');
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({aksi,tahun:year},data||{}))});
-  const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal');return j;
+  const body=JSON.stringify(Object.assign({aksi,tahun:year},data||{}));
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal');return j;
+  }catch(e){
+    if(!(e&&(e.name==='TypeError'||e.name==='SyntaxError')))throw e;
+    /* POST diblokir/gagal di jaringan atau browser ini: ulangi lewat GET (jalur yang sama dipakai membaca data) */
+    const r=await fetch(API+'?aksi=rpc&p='+encodeURIComponent(body)+'&t='+Date.now());
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal');return j;
+  }
 }
 async function muat(){
   if(sibuk>0)return;

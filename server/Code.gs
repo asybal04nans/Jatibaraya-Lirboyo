@@ -106,6 +106,7 @@ function posisiBaca_(tahun) {
 
 function doGet(e) {
   try {
+    if (e.parameter && e.parameter.aksi === 'rpc') return rpc_(JSON.parse(e.parameter.p || '{}'));
     const c = cfg_();
     if (e.parameter && e.parameter.aksi === 'posisi') {
       const th = (e.parameter.tahun) || c.aktif;
@@ -118,9 +119,15 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  let b;
+  try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Data tidak valid' }); }
+  return rpc_(b);
+}
+
+// Semua aksi lewat satu pintu; dipanggil dari doPost (utama) dan doGet?aksi=rpc (cadangan jika POST diblokir browser).
+function rpc_(b) {
   const lock = LockService.getScriptLock();
   try {
-    const b = JSON.parse(e.postData.contents);
     if (b.aksi === 'posisi') return out_(posisiSimpan_(b, String(b.tahun || cfg_().aktif)));
     if (b.aksi === 'berhenti') { cekSopir_(b); CacheService.getScriptCache().remove(posKey_(String(b.tahun || cfg_().aktif), b.bus)); return out_({ ok: true }); }
     if (b.aksi === 'loginSopir') { cekSopir_(b); return out_({ ok: true }); }
