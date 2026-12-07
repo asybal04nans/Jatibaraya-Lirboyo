@@ -226,3 +226,18 @@ function simpanConfig_(b) {
   props_().setProperty('CONFIG', JSON.stringify(bersih));
   return { ok: true };
 }
+
+/**
+ * Jalankan SEKALI dari editor (pilih "izin" lalu Run) untuk menyetujui semua izin
+ * yang dipakai aplikasi: Sheet, email, kunci, cache. Tanpa ini pemesanan bisa gagal
+ * dengan "You do not have permission to access the requested document".
+ */
+function izin() {
+  const s = sheet_();
+  CacheService.getScriptCache().put('izin', '1', 10);
+  const lock = LockService.getScriptLock();
+  lock.tryLock(1000);
+  lock.releaseLock();
+  const sisa = MailApp.getRemainingDailyQuota();
+  Logger.log('Izin OK. Sheet: ' + s.getParent().getUrl() + ' | sisa kuota email: ' + sisa);
+}
